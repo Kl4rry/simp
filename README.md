@@ -47,8 +47,8 @@ Simp is a fast and simple GPU-accelerated image manipulation program.
 | SVG       | ✅ (2)                                                                | ❌               |
 | PSD       | ✅                                                                    | ❌               |
 | Raw       | ✅ Support from [rawloader](https://github.com/pedrocr/rawloader) (3) | ❌               |
-| HEIF/HEIC | ✅ (4)                                                                | ❌               |
-| JPEG XL   | ✅ (5)                                                                | ✅               |
+| HEIF/HEIC | ✅                                                                    | ❌               |
+| JPEG XL   | ✅ (4)                                                                | ✅               |
 | OpenEXR   | ✅                                                                    | ✅               |
 | qoi       | ✅                                                                    | ✅               |
 | hdr       | ✅                                                                    | ✅               |
@@ -56,8 +56,7 @@ Simp is a fast and simple GPU-accelerated image manipulation program.
 1. Building with AVIF support requires the C library dav1d and is therefore not enabled by default.
 2. SVGs are rastarized because Simp is primarily a bitmap image editor.
 3. Most common cameras are supported but the colors may look weird because the standard curve may not fit all images.
-4. HEIF/HEIC is only enabled on linux by default.
-5. JPEG XL is only works well on linux currently.
+4. JPEG XL is only works well on linux currently.
 
 ## Keybinds
 
@@ -86,9 +85,9 @@ Simp is a fast and simple GPU-accelerated image manipulation program.
 | Next image       | D or Right arrow     |
 
 ## Runtime dependencies
-The dav1d library is required for AVIF support and libheif is required for heif/heic support.
+The dav1d library is required for AVIF support.
 ```shell
-pacman -S dav1d libheif
+pacman -S dav1d
 ```
 
 ## Build dependencies
