@@ -218,26 +218,9 @@ pub fn load_jxl(bytes: &[u8]) -> Option<Vec<Image>> {
 pub fn load_heif(bytes: &[u8]) -> Option<Vec<Image>> {
     #[cfg(feature = "heif")]
     {
-        use image::RgbaImage;
-        use libheif_rs::{ColorSpace, DecodingOptions, HeifContext, LibHeif, RgbChroma};
-        let lib_heif = LibHeif::new();
-        let ctx = HeifContext::read_from_bytes(bytes).ok()?;
-        let handle = ctx.primary_image_handle().ok()?;
-        let image = lib_heif
-            .decode(
-                &handle,
-                ColorSpace::Rgb(RgbChroma::Rgba),
-                DecodingOptions::new().map(|mut o| {
-                    o.set_convert_hdr_to_8bit(true);
-                    o
-                }),
-            )
-            .ok()?;
-        let planes = image.planes();
-        let interleaved_plane = planes.interleaved?;
-        let raw = interleaved_plane.data.to_vec();
-        let rgba_image =
-            RgbaImage::from_raw(interleaved_plane.width, interleaved_plane.height, raw)?;
+        let options = heifer::Options::new().with_fallback_to_coded_color(true);
+        let image = heifer::decode_srgb_rgba8(bytes, &options).ok()?;
+        let rgba_image = image::RgbaImage::from_raw(image.width, image.height, image.data)?;
         Some(vec![Image::new(DynamicImage::ImageRgba8(rgba_image))])
     }
 
@@ -245,5 +228,33 @@ pub fn load_heif(bytes: &[u8]) -> Option<Vec<Image>> {
     {
         let _ = bytes;
         None
+    }
+}
+
+#[cfg(all(test, feature = "heif"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn loads_heic() {
+        let mut pixels = image::RgbaImage::from_pixel(64, 32, Rgba([255, 0, 0, 255]));
+        for (x, _, pixel) in pixels.enumerate_pixels_mut() {
+            if x >= 32 {
+                *pixel = Rgba([0, 0, 255, 255]);
+            }
+        }
+        let bytes = heifer::encode_rgba8(64, 32, &pixels, &Default::default()).unwrap();
+
+        let image = load_heif(&bytes).unwrap().remove(0);
+        let rgba = image.buffer().to_rgba8();
+        assert_eq!(rgba.dimensions(), (64, 32));
+        for (x, expected) in [(8, [255, 0, 0, 255]), (56, [0, 0, 255, 255])] {
+            for (a, b) in rgba.get_pixel(x, 16).0.into_iter().zip(expected) {
+                assert!(a.abs_diff(b) <= 6);
+            }
+        }
+
+        assert!(load_heif(&bytes[..bytes.len() / 2]).is_none());
+        assert!(load_heif(b"not a heic file").is_none());
     }
 }
