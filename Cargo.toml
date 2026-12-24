@@ -24,10 +24,10 @@ directories = "6.0.0"
 egui = { version = "0.36.1", features = ["mint"] }
 egui-wgpu = "0.36.1"
 egui-winit = "0.36.1"
+heifer = { version = "1.10", default-features = false, features = ["heic"], optional = true }
 image = { version = "0.25.4", features = ["exr"] }
 imagepipe = "0.5.1"
 jpegxl-rs = { version = "0.11.0", default-features = false, features = ["image", "vendored"], optional = true }
-libheif-rs = { version = "3.0.0", optional = true, default-features =  false }
 libwebp = { version = "0.1.2", features = ["static"] }
 lru = "0.16.0"
 mint = "0.5.9"
@@ -46,6 +46,9 @@ trash = "5.1"
 webp-animation = "0.9.0"
 wgpu = { version = "30.0.1", features = ["glsl", "wgsl", "metal", "dx12", "gles", "vulkan"] }
 winit = { version = "0.30.0", features = ["rwh_05"] }
+
+[dev-dependencies]
+heifer = { version = "1.10", default-features = false, features = ["encoder"] }
 
 [target.'cfg(windows)'.dependencies]
 winapi = { version = "0.3.9", features = ["wincon", "winuser"] }
@@ -72,10 +75,10 @@ panic = "abort"
 opt-level = 3
 
 [features]
-default = ["xdg-portal"]
+default = ["xdg-portal", "heif"]
 full = ["avif", "jxl", "heif"]
 avif = ["image/avif-native"]
 jxl = ["dep:jpegxl-rs"]
-heif = ["dep:libheif-rs"]
+heif = ["dep:heifer"]
 gtk3 = ["rfd/gtk3"]
 xdg-portal = ["rfd/xdg-portal"]
